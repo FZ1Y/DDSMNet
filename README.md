@@ -61,14 +61,15 @@ The weights are stored with Git LFS. They are PyTorch `state_dict` files and can
 
 # Citation
 
-If you use this work, please cite the manuscript. Publication details will be added when available:
+This manuscript is prepared for the *Journal of Applied Remote Sensing* (JARS). Publication details will be added when available. If you use this work, please cite it as:
 
 ```bibtex
-@misc{xu2026ddsmnet,
+@article{xu2026ddsmnet,
   title={Difference-Driven Deformable Semantic Modulation Network for Building Change Detection},
   author={Xu, Chuan and Fang, Zeyu and Ye, Zhiwei and Wang, Yifan and Guo, Mingqiang and Xu, Dejun and Mei, Liye},
+  journal={Journal of Applied Remote Sensing},
   year={2026},
-  note={Manuscript}
+  note={Manuscript; publication details pending}
 }
 ```
 
