@@ -1,69 +1,77 @@
 # DDSMNet
 
-PyTorch code and trained weights for **DDSMNet: Difference-driven deformable semantic modulation network for building change detection**.
+* The PyTorch implementation for the manuscript **"Difference-Driven Deformable Semantic Modulation Network for Building Change Detection"** by Chuan Xu, Zeyu Fang, Zhiwei Ye, Yifan Wang, Mingqiang Guo, Dejun Xu, and Liye Mei.
+* DDSMNet uses a shared RMT encoder and three decoder modules: Bi-Temporal Difference Fusion Module (BDFM), Intra-level Deformable Enhancement Module (IDEM), and Affine-guided Semantic Modulation Module (ASMM).
 
-Please refer to the manuscript by Chuan Xu, Zeyu Fang, Zhiwei Ye, Yifan Wang, Mingqiang Guo, Dejun Xu and Liye Mei for the full method. A publication link and formal citation can be added after publication.
+# Requirements
 
-## Method and code
+* Python 3.10 or later
+* PyTorch with CUDA is recommended for training
+* Install the remaining packages with `pip install -r requirements.txt`
+* Install [Git LFS](https://git-lfs.com/) and run `git lfs pull` after cloning to download the trained weights
 
-DDSMNet uses a shared [RMT](https://github.com/qhfan/RMT) encoder and three decoder modules:
+# Datasets Preparation
 
-| Paper name | Code | Role |
-| --- | --- | --- |
-| Bi-Temporal Difference Fusion Module (BDFM) | `models/neck/ddsmnet_decoder.py`: `BDFM` | Fuse absolute differences and paired features |
-| Intra-level Deformable Enhancement Module (IDEM) | `IDEM` | Sample multiscale context within each level |
-| Affine-guided Semantic Modulation Module (ASMM) | `ASMM` in `FPNNeck` | Refine lower-level changes with higher-level semantics |
+Download the datasets from their source pages:
 
-The original training code used the internal names `MDFM`, `MSDA` and `GB`. Those names remain in layer attributes so the published weights load without remapping. The model entry point is `main_model.py` (`DDSMNet` or `ChangeDetection`). A compatibility import in `models/neck/FPN_simple_mdfm_gb.py` supports the original full-model checkpoint names.
+* [LEVIR-CD](https://github.com/justchenhao/LEVIR)
+* [WHU-CD](https://gpcv.whu.edu.cn/data/building_dataset.html) (see the building change detection dataset on the page)
+* [SYSU-CD](https://github.com/liumency/SYSU-CD)
 
-## Setup
-
-Python 3.10+ and PyTorch with CUDA are recommended for training. Install a PyTorch build appropriate for your hardware, then run:
-
-```bash
-pip install -r requirements.txt
-git lfs pull
-```
-
-The three `.pth` files in `weights/` are Git LFS files. Each is a `state_dict` exported from the corresponding best validation checkpoint, without an optimizer or training dataset.
-
-| Dataset | Weight | Original validation checkpoint |
-| --- | --- | --- |
-| LEVIR-CD | `weights/ddsmnet_run19.pth` | run 19, epoch 230 |
-| WHU-CD | `weights/ddsmnet_run23.pth` | run 23, epoch 250 |
-| SYSU-CD | `weights/ddsmnet_run24.pth` | run 24, epoch 69 |
-
-## Data
-
-Download the public LEVIR-CD, WHU-CD or SYSU-CD dataset from its official source and prepare paired RGB images and binary masks as follows. Matching files in `A`, `B` and `label` must share a basename; masks may be PNG even when the image is TIFF. Positive mask pixels denote change.
+Prepare each dataset with the same train, validation, and test partitions used in the manuscript. The scripts expect this directory structure:
 
 ```text
-DATASET_ROOT/
-  train/{A,B,label}/
-  val/{A,B,label}/
-  test/{A,B,label}/
+dataset-path/
+├── train/
+│   ├── A/
+│   ├── B/
+│   └── label/
+├── val/
+│   ├── A/
+│   ├── B/
+│   └── label/
+└── test/
+    ├── A/
+    ├── B/
+    └── label/
 ```
 
-Images and masks are resized to 256 × 256 in the supplied scripts. RGB values are divided by 255. The images and datasets are not included in this repository.
+`A` contains images from the earlier date, `B` contains images from the later date, and `label` contains binary change masks. Corresponding files must share the same basename. The scripts resize images and masks to 256 × 256 pixels.
 
-## Usage
+# Trained Weights
 
-```bash
-# Evaluate a trained checkpoint
-python evaluate.py --data /path/to/LEVIR-CD --weights weights/ddsmnet_run19.pth
+* LEVIR-CD: [DDSMNet_LEVIR-CD.pth](weights/DDSMNet_LEVIR-CD.pth)
+* WHU-CD: [DDSMNet_WHU-CD.pth](weights/DDSMNet_WHU-CD.pth)
+* SYSU-CD: [DDSMNet_SYSU-CD.pth](weights/DDSMNet_SYSU-CD.pth)
 
-# Predict one before/after pair
-python predict.py --before before.png --after after.png --weights weights/ddsmnet_run19.pth --output change.png
+The weights are stored with Git LFS. They are PyTorch `state_dict` files and can be loaded by the scripts below.
 
-# Train a new model (paper settings: batch 32, 300 epochs, AdamW, LR 5e-4)
-python train.py --data /path/to/LEVIR-CD --output runs/levir
+# Train
 
-# Fine tune an existing model
-python train.py --data /path/to/LEVIR-CD --weights weights/ddsmnet_run19.pth --output runs/levir_finetune
+* `python train.py --data dataset-path --output runs/ddsmnet`
+* To fine tune: `python train.py --data dataset-path --weights weights/DDSMNet_LEVIR-CD.pth --output runs/ddsmnet_finetune`
+
+# Test
+
+* `python evaluate.py --data dataset-path --weights weights/DDSMNet_LEVIR-CD.pth`
+
+# Prediction
+
+* `python predict.py --before before.png --after after.png --weights weights/DDSMNet_LEVIR-CD.pth --output change.png`
+
+# Citation
+
+If you use this work, please cite the manuscript. Publication details will be added when available:
+
+```bibtex
+@misc{xu2026ddsmnet,
+  title={Difference-Driven Deformable Semantic Modulation Network for Building Change Detection},
+  author={Xu, Chuan and Fang, Zeyu and Ye, Zhiwei and Wang, Yifan and Guo, Mingqiang and Xu, Dejun and Mei, Liye},
+  year={2026},
+  note={Manuscript}
+}
 ```
 
-`evaluate.py` reports precision, recall, F1, mean IoU, overall accuracy and Kappa from the full split. `train.py` saves the best validation checkpoint to `best.pth`. Training uses BCE (two-class cross entropy) plus Dice loss and an auxiliary loss on three decoder levels.
+# Acknowledgment
 
-## Acknowledgment
-
-The encoder source in `models/backbone/RMT/classfication_release/RMT.py` comes from the [RMT project](https://github.com/qhfan/RMT). Please cite RMT when using this encoder.
+The encoder implementation is based on [RMT: Retentive Networks Meet Vision Transformers](https://github.com/qhfan/RMT).
